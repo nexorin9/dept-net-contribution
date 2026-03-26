@@ -1,0 +1,49 @@
+{
+  "name": "dept-net-contribution",
+  "version": "1.0.0",
+  "description": "科室净贡献度排行系统 - 医院科室经营分析工具，支持收入成本统计、净贡献度排行、趋势分析、LLM智能报告生成和可视化图表",
+  "main": "src/main.py",
+  "bin": {
+    "dept-contribution": "bin/cli.js"
+  },
+  "scripts": {
+    "start": "node bin/cli.js",
+    "test": "pytest",
+    "lint": "ruff check .",
+    "typecheck": "mypy .",
+    "api": "uvicorn src.api:app --reload",
+    "build": "tsc",
+    "cli": "node bin/cli.js"
+  },
+  "keywords": [
+    "hospital",
+    "department",
+    "revenue",
+    "cost",
+    "net-contribution",
+    "medical",
+    "healthcare",
+    "management",
+    "analytics",
+    "reporting",
+    "drg",
+    "业绩分析",
+    "科室经营",
+    "医院管理",
+    "成本核算"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "commander": "^11.1.0",
+    "chalk": "^4.1.2",
+    "ora": "^5.4.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "typescript": "^5.3.0"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

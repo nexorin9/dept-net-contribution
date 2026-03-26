@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  # 科室净贡献度分析 CLI
+  cli:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: dept-net-contribution/cli:latest
+    container_name: dept-contribution-cli
+    volumes:
+      # 挂载本地数据目录
+      - ./data:/app/data:ro
+      # 挂载输出目录
+      - ./output:/app/output
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+    command: >
+      --revenue /app/data/sample_revenue.json
+      --cost /app/data/sample_costs.json
+      --departments /app/data/sample_departments.json
+      --format text
+
+  # 科室净贡献度 API 服务
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: dept-net-contribution/api:latest
+    container_name: dept-contribution-api
+    ports:
+      - "8000:8000"
+    volumes:
+      # 挂载本地数据目录
+      - ./data:/app/data:ro
+      # 挂载输出目录
+      - ./output:/app/output
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+    command: python -m uvicorn src.api:app --host 0.0.0.0 --port 8000
+
+  # 开发模式（使用源码挂载）
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: dept-net-contribution/dev:latest
+    container_name: dept-contribution-dev
+    volumes:
+      - ./src:/app/src
+      - ./bin:/app/bin
+      - ./data:/app/data
+      - ./templates:/app/templates
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - DEBUG=1
+    stdin_open: true
+    tty: true
+    command: /bin/bash

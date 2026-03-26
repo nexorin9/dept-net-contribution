@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>科室净贡献度排行系统 - API 文档</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 0;
+            text-align: center;
+        }
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        .api-base {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px 25px;
+            border-radius: 8px;
+            margin: 30px 0;
+            font-family: monospace;
+            font-size: 1.1em;
+        }
+        .endpoint {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .endpoint h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        .endpoint h2::before {
+            content: "";
+            display: inline-block;
+            width: 4px;
+            height: 24px;
+            background: #667eea;
+            margin-right: 10px;
+            border-radius: 2px;
+        }
+        .method {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 0.9em;
+            margin-right: 10px;
+        }
+        .method-post {
+            background: #48bb78;
+            color: white;
+        }
+        .method-get {
+            background: #4299e1;
+            color: white;
+        }
+        .path {
+            font-family: monospace;
+            font-size: 1.1em;
+            color: #2d3748;
+        }
+        .description {
+            margin: 15px 0;
+            color: #666;
+        }
+        .section-title {
+            font-weight: bold;
+            color: #4a5568;
+            margin: 15px 0 10px 0;
+        }
+        pre {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+        code {
+            font-family: "Fira Code", "Consolas", monospace;
+        }
+        .request-example, .response-example {
+            margin: 15px 0;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .tab {
+            padding: 8px 16px;
+            background: #e2e8f0;
+            border: none;
+            border-radius: 5px 5px 0 0;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+        .tab.active {
+            background: #2d3748;
+            color: white;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .note {
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            margin: 15px 0;
+        }
+        .note-title {
+            font-weight: bold;
+            color: #d97706;
+            margin-bottom: 5px;
+        }
+        .params-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        .params-table th, .params-table td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .params-table th {
+            background: #f7fafc;
+            font-weight: 600;
+            color: #4a5568;
+        }
+        .params-table td:first-child {
+            font-family: monospace;
+            color: #667eea;
+        }
+        .type {
+            color: #48bb78;
+            font-weight: bold;
+        }
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            color: #718096;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>科室净贡献度排行系统</h1>
+            <p>Web API 服务 - 提供科室经营数据分析接口</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="api-base">
+            API 地址: <strong>http://localhost:8000</strong>
+        </div>
+
+        <!-- 健康检查 -->
+        <div class="endpoint">
+            <h2><span class="method method-get">GET</span><span class="path">/health</span></h2>
+            <p class="description">健康检查接口，用于验证 API 服务是否正常运行。</p>
+            <h3 class="section-title">响应示例</h3>
+            <pre><code>{
+  "status": "healthy",
+  "service": "dept-net-contribution-api"
+}</code></pre>
+        </div>
+
+        <!-- 收入分析 -->
+        <div class="endpoint">
+            <h2><span class="method method-post">POST</span><span class="path">/analyze/revenue</span></h2>
+            <p class="description">分析收入数据，接受收入记录列表，返回收入汇总和分析结果。</p>
+
+            <h3 class="section-title">请求体 (JSON)</h3>
+            <table class="params-table">
+                <thead>
+                    <tr>
+                        <th>字段名</th>
+                        <th>类型</th>
+                        <th>必需</th>
+                        <th>说明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>data</td>
+                        <td class="type">array</td>
+                        <td>是</td>
+                        <td>收入记录列表，每条记录包含 dept_id, category, amount, date</td>
+                    </tr>
+                    <tr>
+                        <td>dept_info</td>
+                        <td class="type">object</td>
+                        <td>否</td>
+                        <td>科室信息字典，key 为 dept_id，value 包含 name, beds, staff_count</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="request-example">
+                <h3 class="section-title">请求示例</h3>
+                <pre><code>{
+  "data": [
+    {
+      "dept_id": "D001",
+      "category": "药品",
+      "amount": 150000.00,
+      "date": "2024-01",
+      "item_name": "药品费"
+    },
+    {
+      "dept_id": "D001",
+      "category": "检查",
+      "amount": 80000.00,
+      "date": "2024-01"
+    }
+  ],
+  "dept_info": {
+    "D001": {
+      "name": "心内科",
+      "beds": 50,
+      "staff_count": 20
+    }
+  }
+}</code></pre>
+            </div>
+
+            <div class="response-example">
+                <h3 class="section-title">响应示例</h3>
+                <pre><code>{
+  "total_revenue": 230000.00,
+  "dept_count": 1,
+  "by_department": {
+    "D001": {
+      "dept_name": "心内科",
+      "total_revenue": 230000.00,
+      "revenue_by_category": {
+        "药品": 150000.00,
+        "检查": 80000.00
+      },
+      "revenue_per_bed": 4600.00,
+      "revenue_per_staff": 11500.00
+    }
+  },
+  "by_category": {
+    "药品": 150000.00,
+    "检查": 80000.00
+  }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- 成本分析 -->
+        <div class="endpoint">
+            <h2><span class="method method-post">POST</span><span class="path">/analyze/cost</span></h2>
+            <p class="description">分析成本数据，接受成本记录列表，返回成本汇总和分析结果。</p>
+
+            <h3 class="section-title">请求体 (JSON)</h3>
+            <table class="params-table">
+                <thead>
+                    <tr>
+                        <th>字段名</th>
+                        <th>类型</th>
+                        <th>必需</th>
+                        <th>说明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>data</td>
+                        <td class="type">array</td>
+                        <td>是</td>
+                        <td>成本记录列表，每条记录包含 dept_id, category, amount, date</td>
+                    </tr>
+                    <tr>
+                        <td>dept_info</td>
+                        <td class="type">object</td>
+                        <td>否</td>
+                        <td>科室信息字典</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="request-example">
+                <h3 class="section-title">请求示例</h3>
+                <pre><code>{
+  "data": [
+    {
+      "dept_id": "D001",
+      "category": "人力成本",
+      "amount": 50000.00,
+      "date": "2024-01",
+      "description": "人员工资"
+    },
+    {
+      "dept_id": "D001",
+      "category": "耗材",
+      "amount": 30000.00,
+      "date": "2024-01"
+    }
+  ]
+}</code></pre>
+            </div>
+
+            <div class="response-example">
+                <h3 class="section-title">响应示例</h3>
+                <pre><code>{
+  "total_cost": 80000.00,
+  "dept_count": 1,
+  "by_department": {
+    "D001": {
+      "dept_name": "心内科",
+      "total_cost": 80000.00,
+      "cost_by_category": {
+        "人力成本": 50000.00,
+        "耗材": 30000.00
+      },
+      "cost_per_bed": 1600.00,
+      "cost_per_staff": 4000.00,
+      "management_allocation": 5000.00
+    }
+  },
+  "by_category": {
+    "人力成本": 50000.00,
+    "耗材": 30000.00
+  }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- 净贡献度计算 -->
+        <div class="endpoint">
+            <h2><span class="method method-post">POST</span><span class="path">/analyze/net-contribution</span></h2>
+            <p class="description">计算科室净贡献度，同时需要提供收入和成本数据，返回净贡献度计算结果和排行。</p>
+
+            <h3 class="section-title">请求体 (JSON)</h3>
+            <table class="params-table">
+                <thead>
+                    <tr>
+                        <th>字段名</th>
+                        <th>类型</th>
+                        <th>必需</th>
+                        <th>说明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>revenue_data</td>
+                        <td class="type">array</td>
+                        <td>是</td>
+                        <td>收入记录列表</td>
+                    </tr>
+                    <tr>
+                        <td>cost_data</td>
+                        <td class="type">array</td>
+                        <td>是</td>
+                        <td>成本记录列表</td>
+                    </tr>
+                    <tr>
+                        <td>dept_info</td>
+                        <td class="type">object</td>
+                        <td>否</td>
+                        <td>科室信息字典</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="request-example">
+                <h3 class="section-title">请求示例</h3>
+                <pre><code>{
+  "revenue_data": [
+    {
+      "dept_id": "D001",
+      "category": "药品",
+      "amount": 150000.00,
+      "date": "2024-01"
+    }
+  ],
+  "cost_data": [
+    {
+      "dept_id": "D001",
+      "category": "人力成本",
+      "amount": 50000.00,
+      "date": "2024-01"
+    }
+  ],
+  "dept_info": {
+    "D001": {
+      "name": "心内科",
+      "beds": 50,
+      "staff_count": 20
+    }
+  }
+}</code></pre>
+            </div>
+
+            <div class="response-example">
+                <h3 class="section-title">响应示例</h3>
+                <pre><code>{
+  "total_revenue": 150000.00,
+  "total_cost": 80000.00,
+  "total_net_contribution": 70000.00,
+  "net_margin": 46.67,
+  "dept_results": [
+    {
+      "dept_id": "D001",
+      "dept_name": "心内科",
+      "beds": 50,
+      "staff_count": 20,
+      "total_revenue": 150000.00,
+      "total_cost": 80000.00,
+      "direct_cost": 75000.00,
+      "gross_contribution": 75000.00,
+      "net_contribution": 70000.00,
+      "gross_margin": 50.0,
+      "net_margin": 46.67,
+      "net_contribution_per_bed": 1400.00,
+      "net_contribution_per_staff": 3500.00,
+      "rank": 1,
+      "rank_by_per_bed": 1,
+      "rank_by_per_staff": 1,
+      "trend": "持平",
+      "trend_change_pct": 0.0
+    }
+  ],
+  "ranking": [...]
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- 科室报告 -->
+        <div class="endpoint">
+            <h2><span class="method method-get">GET</span><span class="path">/report/{dept_id}</span></h2>
+            <p class="description">根据科室ID从数据文件加载数据，生成该科室的详细经营分析报告。</p>
+
+            <h3 class="section-title">路径参数</h3>
+            <table class="params-table">
+                <thead>
+                    <tr>
+                        <th>参数名</th>
+                        <th>类型</th>
+                        <th>说明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>dept_id</td>
+                        <td class="type">string</td>
+                        <td>科室ID</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3 class="section-title">查询参数</h3>
+            <table class="params-table">
+                <thead>
+                    <tr>
+                        <th>参数名</th>
+                        <th>类型</th>
+                        <th>必需</th>
+                        <th>说明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>revenue_file</td>
+                        <td class="type">string</td>
+                        <td>是</td>
+                        <td>收入数据文件路径 (JSON)</td>
+                    </tr>
+                    <tr>
+                        <td>cost_file</td>
+                        <td class="type">string</td>
+                        <td>是</td>
+                        <td>成本数据文件路径 (JSON)</td>
+                    </tr>
+                    <tr>
+                        <td>dept_file</td>
+                        <td class="type">string</td>
+                        <td>是</td>
+                        <td>科室信息文件路径 (JSON)</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="request-example">
+                <h3 class="section-title">请求示例</h3>
+                <pre><code>GET /report/D001?revenue_file=data/sample_revenue.json&cost_file=data/sample_costs.json&dept_file=data/sample_departments.json</code></pre>
+            </div>
+
+            <div class="response-example">
+                <h3 class="section-title">响应示例</h3>
+                <pre><code>{
+  "dept_id": "D001",
+  "dept_name": "心内科",
+  "beds": 50,
+  "staff_count": 20,
+  "revenue": {
+    "total": 500000.00,
+    "drug": 200000.00,
+    "examination": 150000.00,
+    "treatment": 100000.00,
+    "surgery": 50000.00,
+    "other": 0.00
+  },
+  "cost": {
+    "total": 350000.00,
+    "direct": 300000.00,
+    "personnel": 150000.00,
+    "consumable": 80000.00,
+    "equipment": 40000.00,
+    "management": 50000.00,
+    "other": 30000.00
+  },
+  "contribution": {
+    "gross": 200000.00,
+    "net": 150000.00,
+    "gross_margin": 40.0,
+    "net_margin": 30.0
+  },
+  "standardized": {
+    "per_bed": 3000.00,
+    "per_staff": 7500.00
+  },
+  "ranking": {
+    "net_contribution": 1,
+    "per_bed": 2,
+    "per_staff": 1
+  },
+  "revenue_structure": {
+    "total_revenue": 500000.00,
+    "by_category": {...},
+    "top_categories": [...]
+  },
+  "cost_structure": {
+    "total_cost": 350000.00,
+    "by_category": {...},
+    "management_allocation": 50000.00
+  },
+  "trend": {
+    "direction": "上升",
+    "change_pct": 5.2
+  }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- API 文档 -->
+        <div class="endpoint">
+            <h2><span class="method method-get">GET</span><span class="path">/docs</span></h2>
+            <p class="description">Swagger UI API 交互式文档，可在浏览器中直接测试 API 接口。</p>
+        </div>
+
+        <div class="note">
+            <div class="note-title">启动 API 服务</div>
+            <p>在项目目录下运行以下命令启动 API 服务：</p>
+            <pre><code>cd dept-net-contribution
+uvicorn src.api:app --reload --host 0.0.0.0 --port 8000</code></pre>
+            <p style="margin-top: 10px;">或使用 Python 直接运行：</p>
+            <pre><code>python -m src.api</code></pre>
+        </div>
+
+        <div class="note">
+            <div class="note-title">数据格式说明</div>
+            <p><strong>收入记录：</strong>dept_id, category, amount, date, item_name(可选), quantity(可选)</p>
+            <p><strong>成本记录：</strong>dept_id, category, amount, date, description(可选)</p>
+            <p><strong>科室信息：</strong>dept_id, name, beds, staff_count, category(可选)</p>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>科室净贡献度排行系统 API &copy; 2024</p>
+            <p>基于 FastAPI 构建 | 提供 Swagger UI 文档 (/docs)</p>
+        </div>
+    </footer>
+</body>
+</html>
